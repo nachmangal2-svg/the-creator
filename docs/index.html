@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Creator · מרעיון כללי לתוכנית עבודה מלאה עם Claude</title>
+<meta name="description" content="סקיל חינמי ל-Claude: שאלות אמריקאיות שהופכות רעיון כללי לרעיון גמור ולתוכנית בנייה מ-0 ל-100.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d16; --card:#121828; --card2:#0d1120; --line:#252d42;
+    --text:#eef1f7; --muted:#9aa3b8; --orange:#d97757; --yellow:#f5c542; --green:#3ddc84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:17px;
+    background-image:radial-gradient(ellipse 120% 50% at 50% 0%,#2a1a12 0%,transparent 60%)}
+  main{max-width:640px;margin:0 auto;padding:40px 18px 60px}
+  .center{text-align:center}
+  .logo{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:22px}
+  .logo .ic{width:76px;height:76px;border-radius:20px;display:grid;place-items:center}
+  .ic.claude{background:var(--orange)}
+  .ic.gh{background:#000;border:1px solid #333}
+  .plus{color:var(--yellow);font-size:30px;font-weight:900}
+  .pill{display:inline-block;background:var(--yellow);color:#1a1300;font-weight:700;border-radius:99px;padding:4px 18px;font-size:15px}
+  .pill.o{background:var(--orange);color:#1a0d06}
+  h1{font-size:clamp(32px,8vw,44px);font-weight:900;line-height:1.15;margin:16px 0 14px}
+  h1 .hl{color:var(--orange)}
+  .lead{color:var(--muted);font-size:18px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:28px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px;text-align:center}
+  .stat b{display:block;color:var(--yellow);font-size:28px;font-weight:900;line-height:1.2}
+  .stat span{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;margin:16px 0}
+  .card h3{font-size:21px;font-weight:900;margin-bottom:6px}
+  .card p,.card li{color:#cfd5e3}
+  ul.dots{padding-right:20px}
+  ul.dots li{margin:6px 0}
+  ul.dots b{color:var(--text)}
+  .warn{background:#1c1a14;border-color:#5a4a1c}
+  .warn li::marker{color:var(--yellow)}
+  h2{font-size:clamp(28px,7vw,36px);font-weight:900;margin:48px 0 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .note{border-right:3px solid var(--yellow);padding-right:14px;color:var(--muted);margin-bottom:18px}
+  .step{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+  .num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:24px;background:var(--yellow);color:#1a1300}
+  .num.o{background:var(--orange);color:#1a0d06}
+  .num.sq{border-radius:14px;background:#2a2620;color:var(--yellow);width:44px;height:44px;font-size:20px}
+  .step h3{margin:0;line-height:1.3}
+  .sub{color:var(--muted);font-size:15px;font-weight:500}
+  .copy{display:flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:14px 0;background:#05070d}
+  .copy pre{flex:1;padding:16px;white-space:pre-wrap;word-break:break-word;font-family:Heebo,sans-serif;font-size:16px;direction:rtl;text-align:right}
+  .copy pre.code{font-family:"JetBrains Mono",monospace;font-size:14px;direction:ltr;text-align:left;color:var(--yellow)}
+  .copy pre .y{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--yellow);direction:ltr;display:block;text-align:left;margin-top:8px}
+  .copy button{flex:none;width:86px;background:#141a28;border:0;border-right:1px solid var(--line);color:var(--text);font:700 15px Heebo,sans-serif;cursor:pointer}
+  .copy button.done{color:var(--green)}
+  .ok{color:var(--muted);font-size:15px}
+  .ok::before{content:"✓ ";color:var(--green);font-weight:900}
+  .btn{display:block;text-align:center;background:var(--orange);color:#1a0d06;font-weight:900;font-size:18px;border-radius:16px;padding:14px;text-decoration:none;margin:14px 0}
+  .banner{background:var(--orange);color:#1a0d06;border-radius:26px;padding:26px 20px;text-align:center;margin:40px 0}
+  .banner b{display:block;font-size:30px;font-weight:900;line-height:1.2}
+  .banner span{font-weight:700}
+  /* chat mock */
+  .chat{background:var(--card2);border:1px solid var(--line);border-radius:26px;padding:18px;margin:26px 0}
+  .bub{border-radius:18px;padding:10px 14px;margin:8px 0;max-width:88%;font-size:15.5px}
+  .me{background:#3a2a8a;margin-right:auto;margin-left:0}
+  .ai{background:#1a2133}
+  .opts{display:grid;gap:6px;margin-top:8px}
+  .opt{border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14.5px;color:#cfd5e3}
+  .opt.rec{border-color:var(--orange);color:var(--text)}
+  .opt.rec::after{content:" · מומלץ";color:var(--orange);font-weight:700}
+  .cap{color:var(--muted);font-size:14px;text-align:center;margin-top:6px}
+  .ideacard{font-family:"JetBrains Mono",monospace;font-size:13px;direction:ltr;text-align:left;background:#05070d;border-radius:14px;padding:12px;color:#cfd5e3;margin-top:8px;line-height:1.6}
+  .ideacard i{color:var(--yellow);font-style:normal}
+  details{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 22px;margin:12px 0}
+  summary{font-weight:900;font-size:19px;cursor:pointer}
+  details p{color:#cfd5e3;margin-top:10px}
+  footer{text-align:center;color:var(--muted);font-size:14px;margin-top:50px}
+  footer a{color:var(--orange)}
+  code.in{font-family:"JetBrains Mono",monospace;background:#2a2f3d;border-radius:8px;padding:1px 8px;font-size:14px;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+
+<header class="center">
+  <div class="logo">
+    <div class="ic claude"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M12 1.5l1.4 7.1 5.1-5.1-3.6 6.3 7.1-1.3-6.6 3 6.6 3-7.1-1.3 3.6 6.3-5.1-5.1L12 22.5l-1.4-7.1-5.1 5.1 3.6-6.3-7.1 1.3 6.6-3-6.6-3 7.1 1.3L5.5 3.5l5.1 5.1z"/></svg></div>
+    <span class="plus">+</span>
+    <div class="ic gh"><svg width="42" height="42" viewBox="0 0 16 16" fill="#fff"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></div>
+  </div>
+  <span class="pill">מדריך פשוט</span>
+  <h1>יש לכם רעיון כללי?<br><span class="hl">The Creator</span> יבנה לכם תוכנית</h1>
+  <p class="lead">סקיל חינמי ל-Claude שמתחיל לשאול אתכם שאלות אמריקאיות, שלב אחרי שלב, עד שהרעיון שלכם גמור. ואז הוא בונה לכם תוכנית עבודה ומסביר איך לבנות הכל מ-0 ל-100.</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>0 ₪</b><span>קוד פתוח (MIT)</span></div>
+  <div class="stat"><b>A·B·C</b><span>שאלות אמריקאיות</span></div>
+  <div class="stat"><b>0→100</b><span>תוכנית עבודה מלאה</span></div>
+</div>
+
+<div class="chat" aria-label="דוגמה לשיחה">
+  <div class="bub me">אני רוצה לבנות משהו עם Claude אבל לא יודע מה</div>
+  <div class="bub ai">מה הכי מעניין אותך לבנות?
+    <div class="opts">
+      <div class="opt rec">1. אפליקציה לטלפון</div>
+      <div class="opt">2. אתר</div>
+      <div class="opt">3. אוטומציה שחוסכת לך זמן</div>
+      <div class="opt">4. משהו אחר</div>
+    </div>
+  </div>
+  <div class="bub me">1</div>
+  <div class="bub ai">מעולה. הנה כרטיס הרעיון שלך:
+    <div class="ideacard"><i>IDEA CARD</i><br>Name: GymStart<br>One line: weekly workout plan for gym beginners<br>Version 1: plan · timer · progress<br>Runs on: phone</div>
+  </div>
+  <p class="cap">ככה זה נראה: עונים במספר, ו-Claude מכוון אתכם עד לרעיון גמור</p>
+</div>
+
+<div class="card">
+  <h3>מה הסקיל עושה?</h3>
+  <ul class="dots">
+    <li><b>שואל שאלות אמריקאיות</b>: תחום, סוג, למי זה מיועד, מה זה פותר. אחת בכל פעם, עם המלצה.</li>
+    <li><b>בונה כרטיס רעיון</b>: כל הרעיון במסך אחד. מאשרים או משנים כל חלק.</li>
+    <li><b>כותב תוכנית 0→100</b>: שלבים עם אחוזים, צעדים ברורים ופרומפטים מוכנים להדבקה.</li>
+    <li><b>מתחיל לבנות איתכם</b>: שלב 1 מיד, ומראה איפה אתם עומדים בכל רגע.</li>
+  </ul>
+</div>
+
+<div class="card warn">
+  <h3>מה צריך?</h3>
+  <ul class="dots">
+    <li><b>Claude Code</b>: באפליקציית Claude למחשב (הלשונית <code class="in">Code</code>) או בטרמינל. שניהם עובדים.</li>
+    <li><b>או Claude.ai</b>: בדפדפן או באפליקציה, דרך העלאת קובץ zip.</li>
+  </ul>
+</div>
+
+<h2>חלק 1 · התקנה <span class="pill">פעם אחת</span></h2>
+<p class="note">יש שלוש דרכים. בוחרים אחת מהן, וכולן מתקינות את אותו סקיל.</p>
+
+<div class="card">
+  <div class="step"><div class="num">א</div><div><h3>הדרך הקלה: מבקשים מ-Claude</h3><div class="sub">מעתיקים ומדביקים בשיחה ב-Claude Code</div></div></div>
+  <div class="copy"><pre id="c1">תתקין לי את הסקיל The Creator מ-GitHub. תשכפל את הריפו ותעתיק את התיקייה skills/the-creator לתוך ~/.claude/skills:
+<span class="y">https://github.com/nachmangal2-svg/the-creator</span></pre><button data-c="c1">העתקה</button></div>
+  <p class="ok">הצלחתם אם Claude כותב שהסקיל הותקן ב-~/.claude/skills/the-creator</p>
+</div>
+
+<div class="card">
+  <div class="step"><div class="num">ב</div><div><h3>ב-Claude.ai או באפליקציה</h3><div class="sub">בלי טרמינל, בהעלאת קובץ</div></div></div>
+  <a class="btn" href="https://github.com/nachmangal2-svg/the-creator/raw/main/the-creator.zip">⬇ הורדת the-creator.zip</a>
+  <p>נכנסים ב-Claude להגדרות (<b>Settings</b>), מחפשים את האזור של <b>Skills</b>, ומעלים את קובץ ה-zip. אם מופיעה שם אפשרות של Code execution, צריך להדליק אותה.</p>
+  <p class="ok">הצלחתם אם The Creator מופיע ברשימת הסקילים</p>
+</div>
+
+<div class="card">
+  <div class="step"><div class="num">ג</div><div><h3>או בטרמינל, בעצמכם</h3><div class="sub">Mac / Linux</div></div></div>
+  <div class="copy"><pre class="code" id="c2">git clone https://github.com/nachmangal2-svg/the-creator.git
+mkdir -p ~/.claude/skills
+cp -r the-creator/skills/the-creator ~/.claude/skills/</pre><button data-c="c2">העתקה</button></div>
+  <div class="sub">Windows (PowerShell)</div>
+  <div class="copy"><pre class="code" id="c3">git clone https://github.com/nachmangal2-svg/the-creator.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse the-creator\skills\the-creator "$HOME\.claude\skills\"</pre><button data-c="c3">העתקה</button></div>
+</div>
+
+<div class="card">
+  <div class="step"><div class="num">2</div><div><h3>פותחים שיחה חדשה ובודקים</h3><div class="sub">כדי ש-Claude יטען את הסקיל</div></div></div>
+  <p>סוגרים את השיחה ופותחים חדשה. ב-Claude Code כותבים:</p>
+  <div class="copy"><pre class="code" id="c4">/the-creator</pre><button data-c="c4">העתקה</button></div>
+  <p class="ok">הצלחתם אם Claude מתחיל לשאול אתכם שאלה עם אפשרויות</p>
+</div>
+
+<div class="banner"><b>זהו. הסקיל מוכן.</b><span>מעכשיו כל רעיון כללי הופך לתוכנית עבודה.</span></div>
+
+<h2>חלק 2 · שימוש <span class="pill o">בכל רעיון</span></h2>
+<p class="note">לא צריך לזכור פקודות. פשוט אומרים ל-Claude מה בערך אתם רוצים.</p>
+
+<div class="card">
+  <div class="step"><div class="num o">1</div><div><h3>אין לכם מושג מה לבנות</h3><div class="sub">מתחילים מאפס</div></div></div>
+  <div class="copy"><pre id="c5">אני רוצה לבנות משהו עם Claude אבל אני לא יודע מה. תעזור לי למצוא רעיון.</pre><button data-c="c5">העתקה</button></div>
+  <p class="ok">Claude מתחיל מהתחום ומוביל אתכם צעד אחרי צעד</p>
+</div>
+
+<div class="card">
+  <div class="step"><div class="num o">2</div><div><h3>יש לכם רעיון כללי</h3><div class="sub">דוגמה, תחליפו ברעיון שלכם</div></div></div>
+  <div class="copy"><pre id="c6">יש לי רעיון לאפליקציה שעוזרת למתחילים בחדר כושר. תעזור לי להפוך אותו לרעיון מסודר ולבנות תוכנית.</pre><button data-c="c6">העתקה</button></div>
+  <p class="ok">Claude מדלג על מה שכבר אמרתם ושואל רק את מה שחסר</p>
+</div>
+
+<div class="card">
+  <div class="step"><div class="num sq">1</div><div><h3>עונים במספר</h3><p>אפשר לענות רק "1", או כמה מספרים ביחד. לא יודעים? כותבים "תבחר אתה".</p></div></div>
+  <div class="step"><div class="num sq">2</div><div><h3>מתחילים קטן</h3><p>הסקיל שומר רעיונות גדולים לגרסה 2. קודם בונים משהו שעובד.</p></div></div>
+  <div class="step"><div class="num sq">3</div><div><h3>עוברים שלב-שלב</h3><p>בכל שלב יש בדיקה של "מתי זה גמור". לא ממשיכים עד שהיא עוברת.</p></div></div>
+</div>
+
+<details><summary>זה עולה כסף?</summary><p>הסקיל חינמי לגמרי, קוד פתוח ברישיון MIT. צריך רק חשבון Claude. כדי להשתמש ב-Claude Code צריך מנוי בתשלום.</p></details>
+<details><summary>זה עובד בעברית?</summary><p>כן. הסקיל עונה בשפה שבה אתם כותבים לו.</p></details>
+<details><summary>מה אפשר לבנות עם זה?</summary><p>אפליקציות, אתרים, אוטומציות, בוטים, משחקים, כלי AI ועוד. הסקיל מותאם למתחילים, ואם אתם כבר יודעים לתכנת הוא מקצר את התוכנית.</p></details>
+<details><summary>איך מסירים את הסקיל?</summary><p>מוחקים את התיקייה <code class="in">~/.claude/skills/the-creator</code>, או מבקשים מ-Claude שימחק אותה. ב-Claude.ai מוחקים אותו מרשימת הסקילים בהגדרות.</p></details>
+
+<footer>
+  <p>The Creator · קוד פתוח · <a href="https://github.com/nachmangal2-svg/the-creator">GitHub</a></p>
+</footer>
+</main>
+<script>
+document.querySelectorAll('.copy button').forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.c).innerText.trim();
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  b.textContent='הועתק ✓';b.classList.add('done');setTimeout(()=>{b.textContent='העתקה';b.classList.remove('done')},1600);
+}));
+</script>
+</body>
+</html>
